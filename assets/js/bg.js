@@ -41,27 +41,48 @@
   var loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   var uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't');
 
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(), last = 0, raf = 0;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, conn = navigator.connection || {};
+  /* still frame only: reduced motion, Data Saver, or a phone/PC that reports 2 GB of memory or less */
+  var still = reduce || conn.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2), tStill = still ? 14 : null;
+  var scale = .5, MIN = .22, t0 = performance.now(), last = 0, raf = 0, hold = false, ready = false, n = 0, sum = 0;
+
   function size() {
-    /* silk is smooth, so draw at about half resolution and let the browser scale it up */
-    var k = Math.min(.5, 900 / Math.max(innerWidth, 1)), w = Math.max(2, Math.round(innerWidth * k)), h = Math.max(2, Math.round(innerHeight * k));
+    /* silk is smooth, so draw small and let the browser scale it up; cap the pixel count on big screens */
+    var k = Math.min(scale, 900 / Math.max(innerWidth, 1), Math.sqrt(300000 / Math.max(innerWidth * innerHeight, 1)));
+    var w = Math.max(2, Math.round(innerWidth * k)), h = Math.max(2, Math.round(innerHeight * k));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
   }
   function draw(now) {
     raf = 0;
-    if (root.getAttribute('data-theme') === 'light' || document.hidden) return;
-    if (!still && now - last < 33) { raf = requestAnimationFrame(draw); return; } /* about 30 frames a second */
+    if (hold || document.hidden || root.getAttribute('data-theme') === 'light') return;
+    if (!still) {
+      var dt = now - last;
+      if (dt < 33) { raf = requestAnimationFrame(draw); return; } /* about 30 frames a second */
+      if (last) { /* speed watchdog: if 24 frames average under about 18 fps, draw smaller, then freeze */
+        sum += dt;
+        if (++n === 24) { var avg = sum / n; n = sum = 0; if (avg > 55) { if (scale > MIN) scale = Math.max(MIN, scale * .7); else still = true; } }
+      }
+    }
     last = now; size();
-    gl.uniform2f(uR, cv.width, cv.height);
-    gl.uniform1f(uT, still ? 14 : 14 + (now - t0) / 1000);
+    var t = 14 + (now - t0) / 1000; if (still) { if (tStill == null) tStill = t; t = tStill; }
+    gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, t);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    cv.dataset.q = still ? 'still' : scale.toFixed(2);
     if (!still) raf = requestAnimationFrame(draw);
   }
-  function go() { if (!raf) raf = requestAnimationFrame(draw); }
+  function go() { if (ready && !raf) { last = 0; n = sum = 0; raf = requestAnimationFrame(draw); } }
 
-  document.body.appendChild(cv);
+  /* a lost graphics context: hide the canvas and let the CSS gradient show */
+  cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); hold = true; cv.style.display = 'none'; root.classList.remove('has-silk'); });
+
+  document.body.appendChild(cv); root.classList.add('has-silk');
   document.addEventListener('visibilitychange', go);
-  addEventListener('resize', function () { size(); go(); });
+  addEventListener('resize', function () { if (ready) { size(); go(); } });
   new MutationObserver(go).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  go();
+  /* home page: while the photo hero covers the whole screen the silk is invisible, so do not draw it */
+  var hero = document.querySelector('.hero');
+  if (hero && 'IntersectionObserver' in window) new IntersectionObserver(function (e) { hold = e[0].intersectionRatio >= .98; if (!hold) go(); }, { threshold: [0, .98, 1] }).observe(hero);
+  /* start after the page has loaded, so the silk never delays the first paint */
+  function start() { setTimeout(function () { ready = true; go(); }, 200); }
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
 })();
