@@ -297,15 +297,24 @@ body[data-page="exhibition"] .page-head h1{font-size:clamp(2.5rem,6vw,4.5rem)}
 .xtag{color:var(--accent-text);font-weight:500}
 
 /* ===== footer ===== */
-.foot{background:var(--surface);border-top:1px solid var(--line);padding-block:var(--s12)}
-.foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s8) var(--s12)}
-.foot-in>div{display:flex;flex-direction:column;gap:var(--s1);min-width:0}
-.foot-name{font:700 1.5rem/1.2 var(--f-display);letter-spacing:-.02em}
+.foot{position:relative;overflow:hidden;background:var(--surface);border-top:1px solid var(--line);padding-top:var(--s16)}
+.foot-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,1fr);gap:var(--s12);align-items:start}
+.foot-say{font:700 clamp(1.75rem,3.4vw,2.75rem)/1.1 var(--f-display);letter-spacing:-.02em;margin-bottom:var(--s6)}
+.foot-col{display:flex;flex-direction:column;gap:var(--s1);min-width:0}
 .foot small{font-size:var(--sm);color:var(--muted)}
 .foot h4{font:500 var(--sm)/1.4 var(--f-body);color:var(--muted);margin-bottom:var(--s1)}
-.foot a{display:inline-flex;align-items:center;gap:var(--s3);min-height:44px;min-width:44px;text-decoration:none;align-self:flex-start}
+.foot a{display:inline-flex;align-items:center;gap:var(--s3);min-height:44px;text-decoration:none;align-self:flex-start}
 .foot a:hover{color:var(--accent-text)}
-.foot a svg{width:20px;height:20px;flex:none}
+.foot .btn:hover{color:var(--accent-ink)}
+.foot-social{display:flex;gap:var(--s3);margin-bottom:var(--s3)}
+.foot .foot-social a{justify-content:center;width:48px;height:48px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent)}
+.foot .foot-social a:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.foot .foot-social svg{width:22px;height:22px;flex:none}
+.foot-copy{margin:var(--s12) 0 var(--s6);font-size:var(--sm);color:var(--muted)}
+.foot-mark{display:block;width:100%;height:auto;color:#6AA5FF;user-select:none}
+.foot-mark text{font:700 134px var(--f-display);letter-spacing:-.02em}
+:root[data-theme="light"] .foot-mark{color:var(--hull)}
+@media (max-width:767.98px){.foot-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s8)}.foot-lead{grid-column:1/-1}}
 
 /* Facebook and Instagram, at the far right of the header */
 .bar{position:relative}
