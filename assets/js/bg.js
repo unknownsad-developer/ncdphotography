@@ -22,10 +22,10 @@
     '  vec2 g=vec2(h(p+vec2(e,0.))-c,h(p+vec2(0.,e))-c)/e;',
     '  vec3 n=normalize(vec3(-g*1.05,1.)),L=normalize(vec3(-.6,.55,.55)),H=normalize(L+vec3(0.,0.,1.));',
     '  float d=clamp(dot(n,L),0.,1.),s=pow(clamp(dot(n,H),0.,1.),22.),rim=pow(1.-n.z,3.);',
-    '  vec3 abyss=vec3(.008,.025,.09),mid=vec3(.015,.17,.60),hi=vec3(.08,.45,1.);',
-    '  vec3 col=mix(abyss,mid,smoothstep(.30,.80,d));',
-    '  col+=hi*rim*.35+vec3(.45,.75,1.)*s*.70;',
-    '  vec2 q=gl_FragCoord.xy/r-.5;col*=1.-dot(q,q)*1.1;',
+    '  vec3 abyss=vec3(.02,.07,.24),mid=vec3(.04,.36,1.0),hi=vec3(.15,.58,1.);',
+    '  vec3 col=mix(abyss,mid,smoothstep(.05,.50,d));',
+    '  col+=hi*rim*.6+vec3(.45,.75,1.)*s*.70;',
+    '  vec2 q=gl_FragCoord.xy/r-.5;col*=1.-dot(q,q)*.4;',
     '  gl_FragColor=vec4(col,1.);',
     '}'
   ].join('\n');
