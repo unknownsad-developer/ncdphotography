@@ -312,7 +312,7 @@ body[data-page="exhibition"] .page-head h1{font-size:clamp(2.5rem,6vw,4.5rem)}
 .foot .foot-social svg{width:22px;height:22px;flex:none}
 .foot-copy{margin:var(--s12) 0 var(--s6);font-size:var(--sm);color:var(--muted)}
 /* big wordmark: a vector outline used as a mask over a gradient, so it fades in from the top and is cut off at the bottom */
-.foot-mark{--wm-c:106,165,255;--wm:url(../img/wm-bebas.svg);--wm-ar:8.85;display:block;width:100%;aspect-ratio:var(--wm-ar);user-select:none;background:linear-gradient(to bottom,rgba(var(--wm-c),0) 0%,rgba(var(--wm-c),.34) 100%);-webkit-mask:var(--wm) top/100% auto no-repeat;mask:var(--wm) top/100% auto no-repeat}
+.foot-mark{--wm-c:106,165,255;--wm:url(../img/wm-league.svg);--wm-ar:7.71;display:block;width:100%;aspect-ratio:var(--wm-ar);user-select:none;background:linear-gradient(to bottom,rgba(var(--wm-c),0) 0%,rgba(var(--wm-c),.34) 100%);-webkit-mask:var(--wm) top/100% auto no-repeat;mask:var(--wm) top/100% auto no-repeat}
 :root[data-theme="light"] .foot-mark{--wm-c:11,26,69}
 @media (max-width:767.98px){.foot-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s8)}.foot-lead{grid-column:1/-1}}
 
