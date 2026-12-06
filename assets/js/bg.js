@@ -8,9 +8,11 @@
   var gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
   if (!gl) return;
 
+  /* phones often compute in half precision, which turns this shader into noisy streaks: use full precision, or a still frame when it is missing */
+  var pf = gl.getShaderPrecisionFormat && gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT), HIGH = !!(pf && pf.precision > 0);
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS = [
-    'precision mediump float;uniform vec2 r;uniform float t;',
+    (HIGH ? 'precision highp float;' : 'precision mediump float;') + 'uniform vec2 r;uniform float t;',
     'float h(vec2 p){',
     '  p+=.75*vec2(sin(p.y*1.1+t*.30),cos(p.x*.9-t*.24));',
     '  p+=.40*vec2(sin(p.y*2.3-t*.20+1.7),cos(p.x*2.0+t*.26));',
@@ -18,7 +20,7 @@
     '  return sin(w*2.1+sin(p.y*1.2+t*.18)*1.6)+.55*sin(p.x*.6-p.y*1.5+t*.13);',
     '}',
     'void main(){',
-    '  vec2 uv=gl_FragCoord.xy/r.y,p=uv*1.7;float e=.01,c=h(p);',
+    '  vec2 uv=gl_FragCoord.xy/r.y,p=uv*1.7;float e=.012,c=h(p);',
     '  vec2 g=vec2(h(p+vec2(e,0.))-c,h(p+vec2(0.,e))-c)/e;',
     '  vec3 n=normalize(vec3(-g*1.05,1.)),L=normalize(vec3(-.6,.55,.55)),H=normalize(L+vec3(0.,0.,1.));',
     '  float d=clamp(dot(n,L),0.,1.),s=pow(clamp(dot(n,H),0.,1.),22.),rim=pow(1.-n.z,3.);',
@@ -43,7 +45,7 @@
 
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, conn = navigator.connection || {};
   /* still frame only: reduced motion, Data Saver, or a phone/PC that reports 2 GB of memory or less */
-  var still = reduce || conn.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2), tStill = still ? 14 : null;
+  var still = reduce || !HIGH || conn.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2), tStill = still ? 14 : null;
   var scale = .5, MIN = .22, t0 = performance.now(), last = 0, raf = 0, hold = false, ready = false, n = 0, sum = 0;
 
   function size() {

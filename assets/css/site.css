@@ -44,7 +44,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 [hidden]{display:none!important}
-body{margin:0;color:var(--text);font:400 var(--body)/1.6 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;color:var(--text);font:400 var(--body)/1.6 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 /* fixed backdrop (not background-attachment, which iOS ignores); html keeps var(--bg) as the fallback colour */
 body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
 body::before{background:var(--bg-art)}
@@ -297,7 +297,7 @@ body[data-page="exhibition"] .page-head h1{font-size:clamp(2.5rem,6vw,4.5rem)}
 .xtag{color:var(--accent-text);font-weight:500}
 
 /* ===== footer ===== */
-.foot{position:relative;overflow:hidden;background:var(--surface);border-top:1px solid var(--line);padding-top:var(--s16)}
+.foot{margin-top:auto;position:relative;overflow:hidden;background:var(--surface);border-top:1px solid var(--line);padding-top:var(--s16)}
 .foot-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,1fr);gap:var(--s12);align-items:start}
 .foot-say{font:700 clamp(1.75rem,3.4vw,2.75rem)/1.1 var(--f-display);letter-spacing:-.02em;margin-bottom:var(--s6)}
 .foot-col{display:flex;flex-direction:column;gap:var(--s1);min-width:0}
