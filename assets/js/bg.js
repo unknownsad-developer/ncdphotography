@@ -1,4 +1,4 @@
-/* NCDPC page backdrop: slow navy-and-blue silk, drawn by one small WebGL shader (no video file to download).
+/* NCDPC page backdrop: slow silk (navy-and-blue in the dark theme, dawn-mist pearl in the light theme), drawn by one small WebGL shader (no video file to download).
    Sits behind everything (z-index -1) in the dark theme. If WebGL is missing, the CSS gradient in site.css stays.
    Reduced motion: one still frame. Hidden tab or light theme: nothing is drawn. */
 (function () {
@@ -10,7 +10,7 @@
 
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS = [
-    'precision mediump float;uniform vec2 r;uniform float t;',
+    'precision mediump float;uniform vec2 r;uniform float t,lt;uniform vec3 pa,pm,ph,ps;',
     'float h(vec2 p){',
     '  p+=.75*vec2(sin(p.y*1.1+t*.30),cos(p.x*.9-t*.24));',
     '  p+=.40*vec2(sin(p.y*2.3-t*.20+1.7),cos(p.x*2.0+t*.26));',
@@ -22,10 +22,13 @@
     '  vec2 g=vec2(h(p+vec2(e,0.))-c,h(p+vec2(0.,e))-c)/e;',
     '  vec3 n=normalize(vec3(-g*1.05,1.)),L=normalize(vec3(-.6,.55,.55)),H=normalize(L+vec3(0.,0.,1.));',
     '  float d=clamp(dot(n,L),0.,1.),s=pow(clamp(dot(n,H),0.,1.),22.),rim=pow(1.-n.z,3.);',
-    '  vec3 abyss=vec3(.02,.07,.24),mid=vec3(.04,.36,1.0),hi=vec3(.15,.58,1.);',
-    '  vec3 col=mix(abyss,mid,smoothstep(.05,.50,d));',
-    '  col+=hi*rim*.6+vec3(.45,.75,1.)*s*.70;',
-    '  vec2 q=gl_FragCoord.xy/r-.5;col*=1.-dot(q,q)*.4;',
+    '  vec3 base=mix(pa,pm,smoothstep(mix(.05,.12,lt),mix(.50,.62,lt),d));',
+    '  vec3 dk=base+ph*rim*.6+ps*s*.70;',
+    '  vec3 lg=mix(mix(base,ph,clamp(rim*.7,0.,1.)),ps,clamp(s*.85,0.,1.));',
+    '  vec3 col=mix(dk,lg,lt);',
+    '  vec2 q=gl_FragCoord.xy/r-.5;float v=dot(q,q);',
+    '  col=mix(col*(1.-v*.4),mix(col,pa,v*.55),lt);',
+    '  col=mix(col,vec3(1.,.85,.72),lt*.34*smoothstep(.0,1.,q.x+q.y+.25));',
     '  gl_FragColor=vec4(col,1.);',
     '}'
   ].join('\n');
@@ -40,6 +43,13 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   var uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't');
+  var uL = gl.getUniformLocation(pr, 'lt'), uA = gl.getUniformLocation(pr, 'pa'), uM = gl.getUniformLocation(pr, 'pm'), uH = gl.getUniformLocation(pr, 'ph'), uS = gl.getUniformLocation(pr, 'ps');
+  /* the two palettes: dark = electric blue night; light = the site's dawn mist (periwinkle, pearl white, a little peach) */
+  var PAL = { dark: [0, [.02, .07, .24], [.04, .36, 1], [.15, .58, 1], [.45, .75, 1]], light: [1, [.75, .82, .94], [.88, .91, .96], [1, .85, .72], [1, 1, 1]] }, shown = '';
+  function palette(light) {
+    var k = light ? 'light' : 'dark', p = PAL[k]; if (k === shown) return; shown = k;
+    gl.uniform1f(uL, p[0]); gl.uniform3fv(uA, p[1]); gl.uniform3fv(uM, p[2]); gl.uniform3fv(uH, p[3]); gl.uniform3fv(uS, p[4]);
+  }
 
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, conn = navigator.connection || {};
   /* still frame only: reduced motion, Data Saver, or a phone/PC that reports 2 GB of memory or less */
@@ -54,7 +64,7 @@
   }
   function draw(now) {
     raf = 0;
-    if (hold || document.hidden || root.getAttribute('data-theme') === 'light') return;
+    if (hold || document.hidden) return;
     if (!still) {
       var dt = now - last;
       if (dt < 33) { raf = requestAnimationFrame(draw); return; } /* about 30 frames a second */
@@ -63,7 +73,7 @@
         if (++n === 24) { var avg = sum / n; n = sum = 0; if (avg > 55) { if (scale > MIN) scale = Math.max(MIN, scale * .7); else still = true; } }
       }
     }
-    last = now; size();
+    last = now; size(); palette(root.getAttribute('data-theme') === 'light');
     var t = 14 + (now - t0) / 1000; if (still) { if (tStill == null) tStill = t; t = tStill; }
     gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, t);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
