@@ -46,6 +46,18 @@ window.NCD_MANIFEST = {
     "ncdphotographyclub-post-DURHI56Eq2r-11.webp"
   ],
   "Nobinboron HSC-28": [
+    "01.jpg",
+    "DSC03310.jpg",
+    "DSC03313.jpg",
+    "DSC03322.jpg",
+    "DSC03369.jpg",
+    "IMG_6802.jpg",
+    "IMG_6839.jpg",
+    "IMG_9797.jpg",
+    "IMG_9808.jpg",
+    "IMG_9816.jpg",
+    "IMG_9823.jpg",
+    "IMG_9921.jpg",
     "ncdphotographyclub-post-DdrW2_pEk5l-01.webp",
     "ncdphotographyclub-post-DdrW2_pEk5l-02.webp",
     "ncdphotographyclub-post-DdrW2_pEk5l-03.webp",
@@ -62,4 +74,4 @@ window.NCD_MANIFEST = {
 
 /* Slideshow pictures on the home page (same rule: only needed off GitHub Pages).
    List the file names inside assets/slideshow/ here. */
-window.NCD_SLIDESHOW = ["01.webp", "02.webp", "03.webp", "04.jpg", "05.webp", "06.webp"];
+window.NCD_SLIDESHOW = ["01.jpg", "02.webp", "03.webp", "04.jpg", "05.webp", "06.webp"];
